@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IrakasleApp - Kudeatzaile Integrala V14</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- KOLORE PALETA BIZIA ETA ALAIAGOAK --- */
+        :root {
+            --primary: #6366f1;
+            --primary-gradient: linear-gradient(135deg, #4f46e5 0%, #ff4681 100%);
+            --secondary-gradient: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+            --bg-main: #f0f4f8;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border: #cbd5e1;
+            
+            --color-has: #dc2626; 
+            --color-ego: #ea580c; 
+            --color-aur: #16a34a; 
+            --color-bik: #2563eb; 
+            
+            /* Egutegiko Kategoria Kolore Berriak */
+            --ev-azterketa: #ef4444; 
+            --ev-etxekolan: #10b981; 
+            --ev-oharra: #8b5cf6;     
+            --ev-bilera: #3b82f6;    
+            --color-alerta: #f97316; /* Laranja */
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-main); color: var(--text-main); line-height: 1.5; }
+
+        /* --- AUTHENTICATION PANTALA --- */
+        .auth-container {
+            max-width: 480px; margin: 60px auto; padding: 2.5rem;
+            background-color: var(--bg-card); border: 2px solid #e2e8f0;
+            border-radius: 1.25rem; box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+        .auth-logo {
+            font-size: 1.8rem; font-weight: 800; display: flex; align-items: center;
+            justify-content: center; gap: 0.75rem; color: #4f46e5; margin-bottom: 1.5rem;
+        }
+        .auth-info-box {
+            background-color: #f8fafc; border-left: 4px solid var(--primary);
+            padding: 1rem; border-radius: 0.5rem; margin-bottom: 1.5rem; font-size: 0.9rem; color: var(--text-muted);
+        }
+        .auth-info-box ul { margin-top: 0.5rem; margin-left: 1.25rem; }
+        .auth-info-box li { margin-bottom: 0.25rem; }
+        .auth-form-group { margin-bottom: 1.25rem; display: flex; flex-direction: column; gap: 0.4rem; }
+        .auth-form-group label { font-weight: 700; font-size: 0.9rem; color: #1e293b; }
+        .auth-buttons-vertical { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1.5rem; }
+        .auth-btn-full { width: 100%; justify-content: center; padding: 0.8rem; font-size: 1rem; }
+        .auth-error { color: #dc2626; font-weight: 700; font-size: 0.85rem; margin-top: 0.5rem; text-align: center; display: none; }
+        
+        .user-profile-nav { display: flex; flex-direction: column; gap: 0.5rem; background: rgba(255,255,255,0.1); padding: 0.75rem; border-radius: 0.5rem; font-size: 0.85rem; margin-top: auto; border: 1px solid rgba(255,255,255,0.15); }
+        .btn-logout-nav { width: 100%; background: #fee2e2; border: none; color: #ef4444; padding: 0.4rem; font-weight: 700; border-radius: 0.375rem; cursor: pointer; font-size: 0.8rem; text-align: center; }
+        .btn-logout-nav:hover { background: #ef4444; color: white; }
+
+        /* --- APPLIKAZIOAREN EGITURA --- */
+        .app-container { display: flex; min-height: 100vh; }
+        
+        aside {
+            width: 280px; background: var(--primary-gradient); padding: 1.5rem 1rem;
+            display: flex; flex-direction: column; gap: 1.5rem; position: fixed; top: 0; bottom: 0; left: 0; z-index: 50;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1); color: white; overflow-y: auto;
+        }
+        .logo { font-size: 1.4rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem; letter-spacing: -0.025em; text-shadow: 1px 1px 2px rgba(0,0,0,0.2); padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.2); }
+        
+        nav { display: flex; flex-direction: column; gap: 0.65rem; }
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 0.8rem 1rem; font-size: 0.95rem; font-weight: 700; color: white;
+            cursor: pointer; border-radius: 0.75rem; transition: all 0.2s ease; display: flex; align-items: center; gap: 0.5rem; text-align: left; width: 100%;
+        }
+        .nav-btn:hover { background: rgba(255, 255, 255, 0.25); transform: translateX(3px); }
+        .nav-btn.active { background-color: white; color: #4f46e5; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); border-color: white; }
+        .nav-num { opacity: 0.6; font-size: 0.85rem; font-weight: 800; margin-right: 0.25rem; background: rgba(0,0,0,0.1); padding: 0.1rem 0.4rem; border-radius: 4px; }
+
+        main { flex: 1; padding: 2rem; margin-left: 280px; width: calc(100% - 280px); }
+        .page { display: none; }
+        .page.active { display: block; }
+
+        /* --- BOTOIAK ETA SARRERAK --- */
+        .btn {
+            display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.65rem 1.25rem;
+            border-radius: 0.75rem; font-weight: 700; cursor: pointer; border: none;
+            transition: all 0.2s ease; font-size: 0.875rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .btn-primary { background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%); color: white; }
+        .btn-primary:hover { transform: translateY(-1.5px); box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3); }
+        .btn-danger { background-color: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+        .btn-danger:hover { background-color: #ef4444; color: white; }
+        .btn-secondary { background: #f1f5f9; color: var(--text-main); border: 1px solid var(--border); }
+        .btn-secondary:hover { background-color: #e2e8f0; }
+        .btn-success { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; }
+        .btn-success:hover { transform: translateY(-1.5px); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
+        .btn-warning { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; }
+        .btn-warning:hover { transform: translateY(-1.5px); box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3); }
+
+        /* --- DASHBOARD BANAKETA --- */
+        .dashboard-layout { display: grid; grid-template-columns: 310px 1fr 320px; gap: 1.5rem; align-items: start; }
+        @media (max-width: 1400px) { .dashboard-layout { grid-template-columns: 1fr; } }
+        
+        .sidebar, .widget-area { background-color: var(--bg-card); border: 2px solid #e2e8f0; border-radius: 1rem; padding: 1.25rem; box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
+        .sidebar h3, .widget-area h3 { margin-bottom: 1rem; font-size: 1.2rem; color: #1e293b; font-weight: 800; display: flex; align-items: center; gap: 0.5rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 0.5rem;}
+        
+        .class-list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; }
+        .class-item {
+            display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem;
+            border-radius: 0.75rem; cursor: pointer; background-color: #f8fafc; border: 2px solid #e2e8f0; font-weight: 700; transition: all 0.2s;
+        }
+        .class-item:hover { background-color: #f1f5f9; transform: translateX(2px); }
+        .class-item.active { background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%); color: #4f46e5; border-color: #8b5cf6; }
+        .delete-class-btn { background: #fee2e2; border: 1px solid #fca5a5; color: #ef4444; cursor: pointer; border-radius: 0.5rem; padding: 0.2rem 0.4rem; font-weight: bold; }
+
+        .add-form { display: flex; gap: 0.4rem; margin-top: 0.5rem; }
+        .input-text { width: 100%; padding: 0.65rem 0.85rem; border: 2px solid #cbd5e1; border-radius: 0.75rem; font-family: inherit; font-size: 0.9rem; font-weight: 600; transition: all 0.2s; }
+        .input-text:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15); }
+
+        /* --- KONTROL PANELA MODULU BERRIKO ESTILOAK --- */
+        .cp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem; }
+        @media (max-width: 900px) { .cp-grid { grid-template-columns: 1fr; } }
+        .cp-card { background: white; border: 2px solid #e2e8f0; border-radius: 1rem; padding: 1.25rem; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .cp-card h3 { font-size: 1.15rem; font-weight: 800; color: #1e293b; margin-bottom: 1rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+        
+        .todo-item { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0.8rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 0.5rem; margin-bottom: 0.5rem; cursor: pointer; transition: all 0.2s; }
+        .todo-item:hover { background: #f1f5f9; }
+        .todo-item.completed { background: #dcfce7; border-color: #bbf7d0; text-decoration: line-through; color: #15803d; font-weight: 600; }
+        .todo-text { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+        
+        .alert-item { padding: 0.75rem 1rem; background-color: #ffedd5; border-left: 5px solid var(--color-alerta); border-radius: 0.5rem; color: #c2410c; font-weight: 700; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center; }
+        .cp-list { max-height: 250px; overflow-y: auto; margin-top: 0.75rem; }
+
+        /* --- MINI DASHBOARD WIDGET --- */
+        .mini-dashboard { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 0.85rem; padding: 1rem; margin-top: 1.5rem; }
+        .mini-db-title { font-size: 0.95rem; font-weight: 800; color: #1e293b; margin-bottom: 0.8rem; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.3rem; display: flex; align-items: center; gap: 0.4rem; text-transform: uppercase; }
+        .mini-db-circles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem; }
+        .circle-stat { background: white; border: 2px solid #e2e8f0; border-radius: 0.75rem; padding: 0.5rem; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .circle-num { width: 45px; height: 45px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.2rem; color: white; margin-bottom: 0.25rem; }
+        .circle-red { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+        .circle-orange { background: linear-gradient(135deg, #f97316, #c2410c); }
+        .circle-stat span { font-size: 0.75rem; font-weight: 800; color: var(--text-muted); }
+        .circle-actions { display: flex; gap: 0.3rem; margin-top: 0.3rem; }
+        .circle-btn { border: none; background: #e2e8f0; font-weight: 800; width: 22px; height: 22px; border-radius: 4px; cursor: pointer; }
+        
+        .mini-db-bars { display: flex; flex-direction: column; gap: 0.6rem; }
+        .bar-group { display: flex; flex-direction: column; gap: 0.15rem; }
+        .bar-info { display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 700; color: #1e293b; }
+        .bar-container { background: #e2e8f0; height: 8px; border-radius: 4px; overflow: hidden; }
+        .bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s ease; }
+        .fill-purple { background: #8b5cf6; }
+        .fill-blue { background: #3b82f6; }
+        .fill-pink { background: #ec4899; }
+
+        /* --- IKASLEEN EDUKIA --- */
+        .content-area { background-color: var(--bg-card); border: 2px solid #e2e8f0; border-radius: 1rem; padding: 1.5rem; box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
+        .content-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #f1f5f9; padding-bottom: 1rem; margin-bottom: 1.5rem; gap: 1rem; flex-wrap: wrap; }
+        .content-header h2 { font-weight: 800; font-size: 1.5rem; color: #1e293b; display: flex; align-items: center; gap: 0.5rem; }
+        
+        /* IGOERAKO EKINTZA ZORIZKO BOTOIAK */
+        .random-actions-bar { display: flex; gap: 0.75rem; margin-bottom: 1rem; background: #f8fafc; padding: 0.75rem; border-radius: 0.75rem; border: 1px solid #cbd5e1; flex-wrap: wrap; }
+
+        .students-list { display: flex; flex-direction: column; gap: 1.25rem; }
+        
+        .student-card { border: 2px solid #cbd5e1; border-radius: 1rem; background: #fff; overflow: hidden; transition: all 0.2s; }
+        .student-card-header { background: linear-gradient(to right, #f8fafc, #ffffff); padding: 1.1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; cursor: pointer; user-select: none; }
+        .student-card.open { border-color: #6366f1; }
+        .student-card.open .student-card-header { border-bottom: 2px solid #e2e8f0; background: #eef2f6; }
+        .student-name { font-weight: 800; font-size: 1.2rem; color: #1e293b; }
+        .toggle-arrow { color: #4f46e5; font-weight: bold; transition: transform 0.2s; display: inline-block; margin-right: 0.5rem; }
+        .student-card.open .toggle-arrow { transform: rotate(180deg); }
+
+        .student-card-body { display: none; padding: 1.25rem; background-color: #ffffff; }
+        .student-card.open .student-card-body { display: block; }
+
+        .attendance-behavior-box { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; padding: 1rem; background: #f1f5f9; border-radius: 0.85rem; margin-bottom: 1.25rem; border: 1px solid #cbd5e1; }
+        .ab-title { font-size: 0.85rem; font-weight: 800; text-transform: uppercase; color: #334155; margin-bottom: 0.5rem; }
+        .attendance-actions { display: flex; gap: 0.4rem; align-items: center; }
+        .btn-att { flex: 1; padding: 0.4rem; font-size: 0.8rem; font-weight: 800; border-radius: 0.5rem; border: 2px solid #cbd5e1; cursor: pointer; background: white; }
+        .btn-att.active-present { background-color: #dcfce7!important; color: #15803d!important; border-color: #22c55e!important; }
+        .btn-att.active-late { background-color: #fef9c3!important; color: #a16207!important; border-color: #eab308!important; }
+        .btn-att.active-absent { background-color: #fee2e2!important; color: #b91c1c!important; border-color: #ef4444!important; }
+        .behavior-points-zone { display: flex; align-items: center; gap: 0.5rem; }
+        .points-badge { padding: 0.3rem 0.6rem; border-radius: 0.5rem; font-weight: 800; font-size: 1rem; color: white; background: #475569; min-width: 35px; text-align: center; }
+        .points-badge.positive { background: #10b981; }
+        .points-badge.negative { background: #ef4444; }
+
+        .subjects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+        .subject-box { border: 2px solid #e2e8f0; border-radius: 0.85rem; padding: 1rem; background-color: #f8fafc; border-top: 5px solid #6366f1; }
+        .subject-title { font-size: 0.95rem; font-weight: 800; text-transform: uppercase; color: #4f46e5; margin-bottom: 0.6rem; display: flex; justify-content: space-between; align-items: center; }
+        .eval-row { display: grid; grid-template-columns: 55px 1fr; align-items: center; gap: 0.4rem; margin-bottom: 0.4rem; }
+        .eval-label { font-size: 0.8rem; font-weight: 800; color: #1e293b; background: #e2e8f0; padding: 0.2rem; border-radius: 0.375rem; text-align: center; }
+        
+        .select-grade { width: 100%; padding: 0.45rem; border-radius: 0.5rem; border: 2px solid #cbd5e1; font-weight: 800; font-size: 0.9rem; cursor: pointer; text-align: center; }
+        .grade-HAS { background-color: #fee2e2!important; color: var(--color-has)!important; border-color: #fca5a5!important; }
+        .grade-EGO { background-color: #ffedd5!important; color: var(--color-ego)!important; border-color: #fed7aa!important; }
+        .grade-AUR { background-color: #dcfce7!important; color: var(--color-aur)!important; border-color: #bbf7d0!important; }
+        .grade-BIK { background-color: #dbeafe!important; color: var(--color-bik)!important; border-color: #bfdbfe!important; }
+        
+        .sub-obs-toggle { background: none; border: none; color: #4f46e5; font-size: 0.8rem; font-weight: 700; cursor: pointer; text-decoration: underline; }
+        .sub-obs-area { display: none; margin-top: 0.4rem; }
+        .sub-obs-area.active { display: block; }
+        .textarea-obs { width: 100%; height: 75px; padding: 0.5rem; border: 2px solid #cbd5e1; border-radius: 0.5rem; font-family: inherit; font-size: 0.85rem; resize: vertical; }
+        
+        .student-card-footer { padding: 0.75rem 1.25rem; background-color: #f8fafc; border-top: 2px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+        .status-msg { font-size: 0.9rem; font-weight: 700; color: #059669; opacity: 0; transition: opacity 0.3s; }
+        .status-msg.show { opacity: 1; }
+
+        /* --- ERRUBRIKAK ETA IKASGAIAK --- */
+        .subject-page-container { background-color: var(--bg-card); border: 2px solid #e2e8f0; border-radius: 1rem; padding: 1.5rem; }
+        .rubric-card { border: 2px solid #cbd5e1; border-radius: 1rem; margin-bottom: 1rem; overflow: hidden; background: white; }
+        .rubric-card.open { border-color: #db2777; }
+        .rubric-header { background: linear-gradient(to right, #fce7f3, #ffffff); padding: 1.1rem 1.25rem; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .rubric-title-area { display: flex; align-items: center; gap: 0.5rem; font-size: 1.2rem; font-weight: 800; color: #9d174d; }
+        .rubric-body { display: none; padding: 1.25rem; background: #fff; border-top: 2px solid #f1f5f9; }
+        .rubric-card.open .rubric-body { display: block; }
+
+        .resources-vault { background: #faf5ff; border: 2px dashed #d8b4fe; padding: 1rem; border-radius: 0.75rem; margin-bottom: 1.25rem; }
+        .resources-title { font-weight: 800; font-size: 0.9rem; color: #6b21a8; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.3rem; }
+        .resources-list { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
+        .resource-chip { background: white; border: 1px solid #d8b4fe; padding: 0.3rem 0.6rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.4rem; }
+        .resource-chip a { color: #7e22ce; text-decoration: none; font-weight: 700; }
+        
+        .competence-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-top: 0.5rem; }
+        @media (max-width: 768px) { .competence-grid { grid-template-columns: 1fr; } }
+
+        /* --- EGUTEGI INTERAKTIBOA --- */
+        .calendar-wrapper { background-color: var(--bg-card); border: 2px solid #e2e8f0; border-radius: 1rem; padding: 1.5rem; }
+        .calendar-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; gap: 1rem; flex-wrap: wrap; }
+        .calendar-selectors { display: flex; gap: 0.5rem; align-items: center; }
+        .select-cal-nav { padding: 0.5rem; border-radius: 0.5rem; border: 2px solid #cbd5e1; font-weight: 700; font-size: 0.95rem; font-family: inherit; }
+        
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5rem; }
+        .weekday-label { text-align: center; font-weight: 800; font-size: 0.9rem; color: white; padding: 0.6rem 0; background: #475569; border-radius: 0.5rem; }
+        .calendar-day { min-height: 110px; border: 2px solid #e2e8f0; border-radius: 0.5rem; padding: 0.5rem; background-color: white; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; transition: all 0.15s; }
+        .calendar-day:hover { background-color: #fff7ed; border-color: #f97316; }
+        .calendar-day.empty { background-color: #f8fafc; border-color: transparent; cursor: default; }
+        .day-events { display: flex; flex-direction: column; gap: 0.25rem; overflow: hidden; margin-top: 0.25rem; }
+        
+        .event-badge { font-size: 0.72rem; padding: 0.2rem 0.4rem; border-radius: 0.375rem; color: white; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+        .badge-azterketa { background-color: var(--ev-azterketa); }
+        .badge-lanak { background-color: var(--ev-etxekolan); }
+        .badge-oharra { background-color: var(--ev-oharra); }
+        .badge-bilera { background-color: var(--ev-bilera); }
+
+        .widget-calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.3rem; }
+        .widget-day { padding: 0.5rem 0.2rem; text-align: center; font-size: 0.85rem; font-weight: 700; border-radius: 0.375rem; cursor: pointer; border: 2px solid #e2e8f0; background: #fff; }
+        .widget-day.has-events { background-color: #fef08a; border-color: #eab308; color: #854d0e; }
+        .widget-day.empty { border-color: transparent; background: transparent; cursor: default; }
+
+        /* --- ORDUTEGI SISTEMA --- */
+        .timetable-container { background-color: var(--bg-card); border: 2px solid #e2e8f0; border-radius: 1rem; padding: 1.5rem; }
+        .timetable-grid { display: grid; grid-template-columns: 150px repeat(5, 1fr); gap: 0.5rem; margin-top: 1rem; overflow-x: auto; }
+        .timetable-header-cell { background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%); color: white; text-align: center; padding: 0.85rem; font-weight: 800; border-radius: 0.5rem; }
+        .timetable-time-cell { background: #e2e8f0; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 0.5rem; padding: 0.5rem; border: 2px solid #cbd5e1; gap: 0.3rem; }
+        .timetable-time-input { width: 100%; border: 1px solid #94a3b8; text-align: center; font-weight: 700; font-family: inherit; font-size: 0.85rem; border-radius: 0.25rem; padding: 0.25rem; }
+        .timetable-slot { border: 2px solid #cbd5e1; border-radius: 0.5rem; padding: 0.5rem; background: #f8fafc; min-height: 110px; display: flex; flex-direction: column; gap: 0.4rem; position: relative; }
+        .timetable-slot select { width: 100%; padding: 0.35rem; border-radius: 0.375rem; font-weight: 700; font-size: 0.85rem; border: 2px solid #cbd5e1; }
+        .timetable-custom-input { width: 100%; padding: 0.35rem; border-radius: 0.375rem; font-family: inherit; font-size: 0.8rem; font-weight: 600; border: 2px solid #cbd5e1; }
+        .btn-plan-slot { background: #e0e7ff; color: #4338ca; border: 1px solid #c7d2fe; padding: 0.2rem; font-size: 0.75rem; font-weight: bold; border-radius: 4px; cursor: pointer; text-align: center; margin-top: auto; }
+
+        /* --- MODALAK --- */
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); display: flex; justify-content: center; align-items: center; z-index: 100; visibility: hidden; opacity: 0; transition: all 0.2s ease; }
+        .modal-overlay.active { visibility: visible; opacity: 1; }
+        .modal-card { background-color: var(--bg-card); border-radius: 1rem; width: 100%; max-width: 600px; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; border: 2px solid #cbd5e1; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15); }
+        .modal-header { padding: 1rem 1.5rem; border-bottom: 2px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; background-color: #f8fafc; }
+        .modal-body { padding: 1.5rem; overflow-y: auto; flex: 1; }
+        .modal-footer { padding: 1rem 1.5rem; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 0.75rem; background-color: #f8fafc; }
+
+        /* Taldeak erakusteko kaxak */
+        .team-box { background: #f1f5f9; border: 2px solid #cbd5e1; border-radius: 0.5rem; padding: 0.75rem; margin-bottom: 0.5rem; }
+        .team-title { font-weight: 800; color: #4f46e5; margin-bottom: 0.25rem; font-size: 1rem; }
+
+        /* --- PRINT CONFIGURATION --- */
+        #print-section { display: none; }
+        @media print {
+            body * { visibility: hidden; }
+            #print-section, #print-section * { visibility: visible; }
+            #print-section { display: block; position: absolute; left: 0; top: 0; width: 100%; color: black !important; }
+            .no-print { display: none !important; }
+            .print-report-table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+            .print-report-table th, .print-report-table td { border: 1px solid #000; padding: 10px; text-align: left; }
+            .print-report-table th { background-color: #f1f5f9 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .print-badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-weight: bold; border: 1px solid #000; }
+            .timetable-slot select { border: none !important; background: transparent !important; appearance: none; -webkit-appearance: none; font-size: 1rem; font-weight: bold; padding: 0; }
+            .btn-plan-slot, .btn-row-delete, .add-form { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="auth-screen" class="no-print">
+        <div class="auth-container">
+            <div class="auth-logo">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                IrakasleApp
+            </div>
+            <p style="margin-bottom: 1rem; font-weight: 600; text-align: center;">Idatzi zure posta elektronikoa sartzeko.</p>
+            <div class="auth-info-box">
+                <strong>💡 Erabilera Azkarreko Modua (Lokala):</strong>
+                <ul>
+                    <li>Datuak zure nabigatzailean gordetzen dira modu seguruan.</li>
+                    <li>Sartu irakasle posta desberdinak gela desberdinak banatzeko.</li>
+                </ul>
+            </div>
+            <div class="auth-form-group">
+                <label>Posta elektronikoa</label>
+                <input type="email" id="auth-email" class="input-text" placeholder="irakaslea@eskola.eus">
+            </div>
+            <div class="auth-form-group">
+                <label>Pasahitza</label>
+                <input type="password" id="auth-password" class="input-text" placeholder="••••••••">
+            </div>
+            <div class="auth-error" id="auth-error-message">Errorea</div>
+            
+            <div class="auth-buttons-vertical">
+                <button class="btn btn-primary auth-btn-full" onclick="handleLogin()">Saioa hasi</button>
+                <button class="btn btn-success auth-btn-full" onclick="handleSignUp()">Kontu berria sortu</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-content" style="display: none;" class="app-container">
+        
+        <aside class="no-print">
+            <div class="logo">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                IrakasleApp
+            </div>
+            <nav>
+                <button class="nav-btn active" onclick="switchPage('dashboard-page')"><span class="nav-num">1.</span> 💻 Kontrol Panela</button>
+                <button class="nav-btn" onclick="switchPage('students-page')"><span class="nav-num">2.</span> 👤 Ikasleak & Notak</button>
+                <button class="nav-btn" onclick="switchPage('subjects-page')"><span class="nav-num">3.</span> 📚 Ikasgaiak & Errubrikak</button>
+                <button class="nav-btn" onclick="switchPage('timetable-page')"><span class="nav-num">4.</span> 📅 Ordutegia</button>
+                <button class="nav-btn" onclick="switchPage('calendar-page')"><span class="nav-num">5.</span> 📆 Egutegi Nagusia</button>
+            </nav>
+            <div class="user-profile-nav">
+                <span id="user-display-email" style="font-weight: 700; overflow:hidden; text-overflow:ellipsis;">...</span>
+                <button class="btn-logout-nav" onclick="handleLogout()">Irten</button>
+            </div>
+        </aside>
+
+        <main class="no-print">
+            
+            <div id="dashboard-page" class="page active">
+                <div style="margin-bottom: 1.5rem;">
+                    <h2 style="font-weight: 800; font-size: 1.8rem; color: #1e293b;">💻 Irakaslearen Kontrol Panela</h2>
+                    <p style="color: var(--text-muted); font-weight: 500;">Gaurko kudeaketa azkarra eta alertak leku bakarrean.</p>
+                </div>
+                
+                <div class="cp-grid">
+                    <div class="cp-card">
+                        <h3>🕒 Gaurko Ordutegi Sarrera Berria</h3>
+                        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            <div class="auth-form-group" style="margin-bottom:0;">
+                                <label>Ordu Tartea (adb: 9:00-10:00)</label>
+                                <input type="text" id="cp-input-time" class="input-text" placeholder="9:00 - 10:00">
+                            </div>
+                            <div class="auth-form-group" style="margin-bottom:0;">
+                                <label>Ikasgaia</label>
+                                <input type="text" id="cp-input-subject" class="input-text" placeholder="Matematika...">
+                            </div>
+                            <div class="auth-form-group" style="margin-bottom:0;">
+                                <label>Oharrak</label>
+                                <input type="text" id="cp-input-obs" class="input-text" placeholder="Gelako ariketak amaitu...">
+                            </div>
+                            <button class="btn btn-primary" style="justify-content: center; margin-top: 0.5rem;" onclick="addCpTimetable()">Ordutegira Gehitu</button>
+                        </div>
+                        <div class="cp-list" id="cp-timetable-list"></div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        <div class="cp-card">
+                            <h3>✅ Gaurko Zereginak</h3>
+                            <div class="add-form">
+                                <input type="text" id="cp-todo-input" class="input-text" placeholder="Zeregin berria idatzi...">
+                                <button class="btn btn-success" onclick="addCpTodo()">+</button>
+                            </div>
+                            <div class="cp-list" id="cp-todo-list"></div>
+                        </div>
+
+                        <div class="cp-card">
+                            <h3>⚠️ Alerta Garrantzitsuak</h3>
+                            <div class="add-form">
+                                <input type="text" id="cp-alert-input" class="input-text" placeholder="Alerta berria (adb: Jantokiko baimenak)...">
+                                <button class="btn btn-danger" style="background-color:#f97316; color:white; border:none;" onclick="addCpAlert()">+</button>
+                            </div>
+                            <div class="cp-list" id="cp-alert-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="students-page" class="page">
+                <div class="dashboard-layout">
+                    <div class="sidebar">
+                        <h3>📁 Zure Gelak</h3>
+                        <ul id="class-list-ul" class="class-list"></ul>
+                        <div class="add-form">
+                            <input type="text" id="new-class-input" class="input-text" placeholder="LH 4A...">
+                            <button class="btn btn-primary" onclick="addClass()">+</button>
+                        </div>
+                        
+                        <div class="mini-dashboard">
+                            <div class="mini-db-title">📊 Gela Dashboard</div>
+                            <div class="mini-db-circles">
+                                <div class="circle-stat">
+                                    <div class="circle-num circle-red" id="dash-absences">0</div>
+                                    <span>Huts-egiteak</span>
+                                    <div class="circle-actions">
+                                        <button class="circle-btn" onclick="changeDashStat('absences', -1)">-</button>
+                                        <button class="circle-btn" onclick="changeDashStat('absences', 1)">+</button>
+                                    </div>
+                                </div>
+                                <div class="circle-stat">
+                                    <div class="circle-num circle-orange" id="dash-delay">0</div>
+                                    <span>Berandu</span>
+                                    <div class="circle-actions">
+                                        <button class="circle-btn" onclick="changeDashStat('delay', -1)">-</button>
+                                        <button class="circle-btn" onclick="changeDashStat('delay', 1)">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mini-db-bars">
+                                <div class="bar-group">
+                                    <div class="bar-info"><span>Gatazkak konponduta</span><span id="dash-bar1-txt">75%</span></div>
+                                    <div class="bar-container"><div id="dash-bar1-fill" class="bar-fill fill-purple"></div></div>
+                                </div>
+                                <div class="bar-group">
+                                    <div class="bar-info"><span>Lanen entrega orokorra</span><span id="dash-bar2-txt">90%</span></div>
+                                    <div class="bar-container"><div id="dash-bar2-fill" class="bar-fill fill-blue"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="content-area">
+                        <div class="content-header">
+                            <h2 id="current-class-title">Hautatu Gela</h2>
+                            <button class="btn btn-success" onclick="openStudentModal()">+ Ikasle Berria</button>
+                        </div>
+
+                        <div class="random-actions-bar">
+                            <button class="btn btn-warning" onclick="selectRandomStudent()">🎲 1. Zorizko Hautaketa</button>
+                            <button class="btn btn-primary" style="background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);" onclick="generateRandomTeams()">👥 2. Zorizko Taldeak Sortu</button>
+                        </div>
+
+                        <div id="students-list-container" class="students-list"></div>
+                    </div>
+
+                    <div class="widget-area">
+                        <h3>📅 Gaurko Egutegia</h3>
+                        <p style="font-size: 0.85rem; margin-bottom: 0.75rem; font-weight:700; color:var(--text-muted);" id="widget-date-str"></p>
+                        <div id="widget-calendar" class="widget-calendar-grid"></div>
+                        <div id="widget-events-list" style="margin-top:1rem; display:flex; flex-direction:column; gap:0.4rem;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="subjects-page" class="page">
+                <div class="subject-page-container">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+                        <h2 style="font-weight:800; font-size:1.5rem;">📚 Errubrikak eta Baliabideak</h2>
+                        <button class="btn btn-primary" onclick="openRubricModal()">+ Errubrika Berria</button>
+                    </div>
+                    <div class="resources-vault">
+                        <div class="resources-title">🔗 Baliabide Digitalen Biltegia</div>
+                        <div id="resources-list" class="resources-list"></div>
+                        <div class="add-form" style="max-width: 600px;">
+                            <input type="text" id="res-title" class="input-text" placeholder="Izenburua...">
+                            <input type="text" id="res-url" class="input-text" placeholder="https://...">
+                            <button class="btn btn-success" onclick="addResource()">Gehitu</button>
+                        </div>
+                    </div>
+                    <div id="rubrics-container"></div>
+                </div>
+            </div>
+
+            <div id="timetable-page" class="page">
+                <div class="timetable-container">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+                        <h2 style="font-weight:800; font-size:1.5rem;">📅 Asteko Ordutegi Zentratua</h2>
+                        <div style="display:flex; gap:0.5rem;">
+                            <button class="btn btn-secondary" onclick="addTimetableRow()">+ Ordu Tartea Gehitu</button>
+                            <button class="btn btn-primary" onclick="window.print()">🖨️ Inprimatu</button>
+                        </div>
+                    </div>
+                    <div id="timetable-grid-wrapper" class="timetable-grid"></div>
+                </div>
+            </div>
+
+            <div id="calendar-page" class="page">
+                <div class="calendar-wrapper">
+                    <div class="calendar-controls">
+                        <h2 style="font-weight:800; font-size:1.5rem;" id="calendar-month-year-title">Egutegia</h2>
+                        <div class="calendar-selectors">
+                            <select id="cal-select-month" class="select-cal-nav" onchange="handleCalendarSelectChange()">
+                                <option value="0">Urtarrila</option><option value="1">Otsaila</option><option value="2">Martxoa</option><option value="3">Apirila</option><option value="4">Maiatza</option><option value="5">Ekaina</option><option value="6">Uztaila</option><option value="7">Abuztua</option><option value="8">Iraila</option><option value="9">Urria</option><option value="10">Azaroa</option><option value="11">Abendua</option>
+                            </select>
+                            <select id="cal-select-year" class="select-cal-nav" onchange="handleCalendarSelectChange()"></select>
+                        </div>
+                    </div>
+                    <div class="calendar-grid">
+                        <div class="weekday-label">Al</div><div class="weekday-label">Ar</div><div class="weekday-label">Az</div><div class="weekday-label">Og</div><div class="weekday-label">Ol</div><div class="weekday-label">Lr</div><div class="weekday-label">Ig</div>
+                    </div>
+                    <div id="calendar-days-container" class="calendar-grid" style="margin-top:0.5rem;"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="print-section"></div>
+
+    <div id="studentModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header"><h3>Ikasle Berria Txertatu</h3></div>
+            <div class="modal-body">
+                <div class="auth-form-group">
+                    <label>Ikaslearen Izen-Abizenak</label>
+                    <input type="text" id="modal-student-name" class="input-text" placeholder="Aitor Goikoetxea...">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('studentModal')">Utzi</button>
+                <button class="btn btn-primary" onclick="saveStudent()">Gorde Ikaslea</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="randomStudentModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header"><h3>🎲 Zoriz Hautatutako Ikaslea</h3></div>
+            <div class="modal-body" style="text-align: center; padding: 3rem 1.5rem;">
+                <h1 id="random-student-result" style="font-size: 2.5rem; color: #4f46e5; font-weight: 800; word-wrap: break-word;">...</h1>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-warning" onclick="selectRandomStudent()">Beste bat aukeratu</button>
+                <button class="btn btn-secondary" onclick="closeModal('randomStudentModal')">Itxi</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="randomTeamsModal" class="modal-overlay">
+        <div class="modal-card" style="max-width: 650px;">
+            <div class="modal-header"><h3>👥 Zoriz Sortutako Taldeak</h3></div>
+            <div class="modal-body" id="random-teams-result" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="generateRandomTeams()">Berriro Nahasi</button>
+                <button class="btn btn-secondary" onclick="closeModal('randomTeamsModal')">Itxi</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="rubricModal" class="modal-overlay">
+        <div class="modal-card" style="max-width:700px;">
+            <div class="modal-header"><h3>Errubrika / Gaitasun Maila Berria</h3></div>
+            <div class="modal-body">
+                <div class="auth-form-group"><label>Ikasgaia</label><input type="text" id="modal-rubric-subject" class="input-text"></div>
+                <div class="auth-form-group"><label>Ebaluazio Adierazlea</label><input type="text" id="modal-rubric-competence" class="input-text"></div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
+                    <div class="auth-form-group"><label>HAS</label><input type="text" id="r-has" class="input-text" value="Zailtasun handiak ditu."></div>
+                    <div class="auth-form-group"><label>EGO</label><input type="text" id="r-ego" class="input-text" value="Garapen bidean laguntzarekin."></div>
+                    <div class="auth-form-group"><label>AUR</label><input type="text" id="r-aur" class="input-text" value="Ondo moldatzen da bera bakarrik."></div>
+                    <div class="auth-form-group"><label>BIK</label><input type="text" id="r-bik" class="input-text" value="Bikain eta sormen handiz."></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('rubricModal')">Utzi</button>
+                <button class="btn btn-primary" onclick="saveRubric()">Gorde</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="eventModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header"><h3 id="event-modal-title">Eguna Kudeatu</h3></div>
+            <div class="modal-body">
+                <input type="hidden" id="event-date-hidden">
+                <div id="existing-events" style="margin-bottom:1rem;">
+                    <label style="font-weight:700;">Eguneko Planak:</label>
+                    <div id="events-day-list" style="display:flex; flex-direction:column; gap:0.4rem; background:#f1f5f9; padding:0.5rem; border-radius:0.5rem;"></div>
+                </div>
+                <div>
+                    <div class="auth-form-group">
+                        <label>Ekitaldi Mota</label>
+                        <select id="event-type" class="select-grade" style="text-align:left;">
+                            <option value="azterketa">🔴 Azterketa (Gorria)</option>
+                            <option value="lanak">🟢 Etxeko lanak (Berdea)</option>
+                            <option value="oharra">🟣 Ohar garrantzitsua (Morea)</option>
+                            <option value="bilera">🔵 Bilera (Urdina)</option>
+                        </select>
+                    </div>
+                    <div class="auth-form-group">
+                        <label>Deskribapena</label>
+                        <input type="text" id="event-desc" class="input-text" placeholder="Xehetasunak...">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('eventModal')">Itxi</button>
+                <button class="btn btn-primary" onclick="saveEvent()">Gehitu Planifikaziora</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUserEmail = '';
+        const IKASGAIAK_LIST = ['Euskara', 'Gaztelania', 'Matematika', 'Ingurunearen Ezagutza', 'Inglesa', 'Plastika / Musika', 'Gorputz Hezkuntza'];
+
+        let state = {
+            classes: {}, rubrics: [], resources: [], timetable: [], events: {}, currentClass: '',
+            currentYear: 2026, currentMonth: 4, 
+            dashStats: { absences: 2, delay: 1, bar1: 80, bar2: 95 },
+            cpTimetable: [], cpTodos: [], cpAlerts: []
+        };
+
+        let openCardsState = {};
+
+        const defaultTimetable = [
+            { time: '09:00 - 10:00', monday:'', tuesday:'', wednesday:'', thursday:'', friday:'' },
+            { time: '10:00 - 11:00', monday:'', tuesday:'', wednesday:'', thursday:'', friday:'' },
+            { time: '11:00 - 11:30', monday:'PER', monday_custom:'JOLASALDIA', tuesday:'PER', tuesday_custom:'JOLASALDIA', wednesday:'PER', wednesday_custom:'JOLASALDIA', thursday:'PER', thursday_custom:'JOLASALDIA', friday:'PER', friday_custom:'JOLASALDIA' },
+            { time: '11:30 - 12:30', monday:'', tuesday:'', wednesday:'', thursday:'', friday:'' }
+        ];
+
+        function saveToLocalStorage() { if(!currentUserEmail) return; localStorage.setItem('irakasle_app_v14_' + currentUserEmail, JSON.stringify(state)); }
+
+        function loadFromLocalStorage() {
+            const data = localStorage.getItem('irakasle_app_v14_' + currentUserEmail);
+            if(data) {
+                try {
+                    state = JSON.parse(data);
+                    if(!state.events) state.events = {};
+                    if(!state.cpTimetable) state.cpTimetable = [];
+                    if(!state.cpTodos) state.cpTodos = [];
+                    if(!state.cpAlerts) state.cpAlerts = [];
+                } catch(e) { console.error(e); }
+            } else {
+                state.classes = {
+                    "LH 4. Maila (Demo)": [
+                        { name: "Ane Amundarain", attendance: 'present', points: 3, grades: { 'Euskara': {e1:'AUR', e2:'BIK', e3:'', obs:'Oso ondo'}, 'Matematika': {e1:'EGO', e2:'AUR', e3:'', obs:''} } },
+                        { name: "Jon Garmendia", attendance: 'late', points: -1, grades: { 'Euskara': {e1:'HAS', e2:'EGO', e3:'', obs:''}, 'Matematika': {e1:'BIK', e2:'BIK', e3:'', obs:''} } },
+                        { name: "Miren Urkizu", attendance: 'present', points: 0, grades: {} },
+                        { name: "Kepa Erviti", attendance: 'present', points: 2, grades: {} }
+                    ]
+                };
+                state.rubrics = [
+                    { subject: 'Matematika', competence: 'Arazo matematikoen ebazpena', has: 'Zailtasunak ditu.', ego: 'Bidean da.', aur: 'Ondo ebazten du.', bik: 'Bikain azaltzen du.' }
+                ];
+                state.resources = [{ title: "Amarauna Portal", url: "https://www.amarauna.euskadi.eus" }];
+                state.timetable = [...defaultTimetable];
+                state.currentClass = "LH 4. Maila (Demo)";
+                state.currentYear = 2026;
+                state.currentMonth = 4;
+                state.cpTimetable = [];
+                state.cpTodos = [
+                    { text: "Azterketak zuzendu", completed: false },
+                    { text: "Guraso bilera prestatu", completed: true }
+                ];
+                state.cpAlerts = ["Bihar txangoa: gogorarazi baimen orria!"];
+            }
+            buildYearSelector();
+        }
+
+        function buildYearSelector() {
+            const select = document.getElementById('cal-select-year');
+            if(select) {
+                select.innerHTML = '';
+                for(let y = 2026; y <= 2050; y++) {
+                    const opt = document.createElement('option'); opt.value = y; opt.innerText = y; select.appendChild(opt);
+                }
+                document.getElementById('cal-select-month').value = state.currentMonth;
+                document.getElementById('cal-select-year').value = state.currentYear;
+            }
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('auth-email').value.trim();
+            if(!email) return; currentUserEmail = email; loadFromLocalStorage(); showMainApp();
+        }
+        function handleSignUp() { handleLogin(); }
+        function showMainApp() {
+            document.getElementById('auth-screen').style.display = 'none';
+            document.getElementById('app-content').style.display = 'flex';
+            document.getElementById('user-display-email').innerText = currentUserEmail;
+            renderAll();
+        }
+        function handleLogout() { currentUserEmail = ''; document.getElementById('app-content').style.display = 'none'; document.getElementById('auth-screen').style.display = 'block'; }
+
+        function renderAll() {
+            renderControlPanel(); renderClassList(); renderStudents(); renderRubrics(); renderResources(); renderTimetable(); renderCalendar(); renderWidgetCalendar(); updateMiniDashboard();
+        }
+
+        function switchPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            const btn = Array.from(document.querySelectorAll('.nav-btn')).find(b => b.getAttribute('onclick').includes(pageId));
+            if(btn) btn.classList.add('active');
+        }
+
+        // --- 1. MODULUA: KONTROL PANELA LOGIKA ---
+        function renderControlPanel() {
+            const tList = document.getElementById('cp-timetable-list');
+            tList.innerHTML = '';
+            state.cpTimetable.forEach((item, idx) => {
+                tList.innerHTML += `
+                    <div style="padding:0.6rem; background:#f1f5f9; border-radius:0.5rem; margin-top:0.5rem; font-size:0.9rem; font-weight:600; display:flex; justify-content:space-between; align-items:center;">
+                        <div>⏱️ <strong>${item.time}</strong> - ${item.subject} <br><small style="color:var(--text-muted); font-weight:500;">${item.obs ? 'Oharra: ' + item.obs : ''}</small></div>
+                        <button class="delete-class-btn" onclick="deleteCpTimetable(${idx})">×</button>
+                    </div>`;
+            });
+
+            const todoList = document.getElementById('cp-todo-list');
+            todoList.innerHTML = '';
+            state.cpTodos.forEach((todo, idx) => {
+                todoList.innerHTML += `
+                    <div class="todo-item ${todo.completed ? 'completed' : ''}" onclick="toggleCpTodo(${idx})">
+                        <span class="todo-text">${todo.completed ? '✅' : '⬜'} ${todo.text}</span>
+                        <button class="delete-class-btn" onclick="event.stopPropagation(); deleteCpTodo(${idx});">×</button>
+                    </div>`;
+            });
+
+            const alertList = document.getElementById('cp-alert-list');
+            alertList.innerHTML = '';
+            state.cpAlerts.forEach((alertText, idx) => {
+                alertList.innerHTML += `
+                    <div class="alert-item">
+                        <span>⚠️ ${alertText}</span>
+                        <button class="delete-class-btn" style="background:#ffedff;" onclick="deleteCpAlert(${idx})">×</button>
+                    </div>`;
+            });
+        }
+
+        function addCpTimetable() {
+            const time = document.getElementById('cp-input-time').value.trim();
+            const subject = document.getElementById('cp-input-subject').value.trim();
+            const obs = document.getElementById('cp-input-obs').value.trim();
+            if(!time || !subject) return;
+            state.cpTimetable.push({ time, subject, obs });
+            saveToLocalStorage(); renderControlPanel();
+            document.getElementById('cp-input-time').value = '';
+            document.getElementById('cp-input-subject').value = '';
+            document.getElementById('cp-input-obs').value = '';
+        }
+        function deleteCpTimetable(idx) { state.cpTimetable.splice(idx, 1); saveToLocalStorage(); renderControlPanel(); }
+
+        function addCpTodo() {
+            const input = document.getElementById('cp-todo-input');
+            const text = input.value.trim(); if(!text) return;
+            state.cpTodos.push({ text, completed: false });
+            input.value = ''; saveToLocalStorage(); renderControlPanel();
+        }
+        function toggleCpTodo(idx) { state.cpTodos[idx].completed = !state.cpTodos[idx].completed; saveToLocalStorage(); renderControlPanel(); }
+        function deleteCpTodo(idx) { state.cpTodos.splice(idx, 1); saveToLocalStorage(); renderControlPanel(); }
+
+        function addCpAlert() {
+            const input = document.getElementById('cp-alert-input');
+            const text = input.value.trim(); if(!text) return;
+            state.cpAlerts.push(text);
+            input.value = ''; saveToLocalStorage(); renderControlPanel();
+        }
+        function deleteCpAlert(idx) { state.cpAlerts.splice(idx, 1); saveToLocalStorage(); renderControlPanel(); }
+
+
+        // --- GELAK ---
+        function renderClassList() {
+            const ul = document.getElementById('class-list-ul'); ul.innerHTML = '';
+            Object.keys(state.classes).forEach(cName => {
+                const li = document.createElement('li');
+                li.className = `class-item ${state.currentClass === cName ? 'active' : ''}`;
+                li.onclick = () => { state.currentClass = cName; openCardsState = {}; renderClassList(); renderStudents(); };
+                li.innerHTML = `<span>📁 ${cName}</span> <button class="delete-class-btn" onclick="deleteClass(event, '${cName}')">×</button>`;
+                ul.appendChild(li);
+            });
+        }
+        function addClass() {
+            const input = document.getElementById('new-class-input'); const name = input.value.trim(); if(!name) return;
+            if(!state.classes[name]) state.classes[name] = []; state.currentClass = name; openCardsState = {}; input.value = '';
+            saveToLocalStorage(); renderClassList(); renderStudents();
+        }
+        function deleteClass(e, name) { e.stopPropagation(); if(!confirm("Ezabatu gela?")) return; delete state.classes[name]; if(state.currentClass === name) state.currentClass = Object.keys(state.classes)[0] || ''; openCardsState = {}; saveToLocalStorage(); renderClassList(); renderStudents(); }
+
+        // --- DASHBOARD WIDGET ---
+        function updateMiniDashboard() {
+            document.getElementById('dash-absences').innerText = state.dashStats.absences;
+            document.getElementById('dash-delay').innerText = state.dashStats.delay;
+            document.getElementById('dash-bar1-fill').style.width = state.dashStats.bar1 + '%';
+            document.getElementById('dash-bar2-fill').style.width = state.dashStats.bar2 + '%';
+        }
+        function changeDashStat(key, val) { state.dashStats[key] = Math.max(0, state.dashStats[key] + val); saveToLocalStorage(); updateMiniDashboard(); }
+
+        // --- FUNKTZIONALTAASUN BERRIAK: ZORIZKOA ---
+        function selectRandomStudent() {
+            if (!state.currentClass || !state.classes[state.currentClass] || state.classes[state.currentClass].length === 0) {
+                alert("Ez dago ikaslerik hautatutako taldean zorizko hautaketa egiteko.");
+                return;
+            }
+            const students = state.classes[state.currentClass];
+            const randomIndex = Math.floor(Math.random() * students.length);
+            const chosenStudent = students[randomIndex].name;
+            
+            document.getElementById('random-student-result').innerText = chosenStudent;
+            openModal('randomStudentModal');
+        }
+
+        function generateRandomTeams() {
+            if (!state.currentClass || !state.classes[state.currentClass] || state.classes[state.currentClass].length === 0) {
+                alert("Ez dago ikaslerik hautatutako taldean zorizko taldeak sortzeko.");
+                return;
+            }
+            
+            const sizeStr = prompt("Zenbat kide nahi dituzu talde bakoitzeko? (Adibidez: 3 edo 4)");
+            const teamSize = parseInt(sizeStr);
+            if (isNaN(teamSize) || teamSize <= 0) {
+                alert("Sartu baliozko zenbaki bat.");
+                return;
+            }
+
+            // Ikasleen kopia sakabanatua egin
+            let students = [...state.classes[state.currentClass]];
+            // Shuffle algoritmoa (Fisher-Yates)
+            for (let i = students.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [students[i], students[j]] = [students[j], students[i]];
+            }
+
+            // Taldeetan banatu
+            const container = document.getElementById('random-teams-result');
+            container.innerHTML = '';
+
+            let teamIndex = 1;
+            while(students.length > 0) {
+                const currentTeamMembers = students.splice(0, teamSize);
+                const namesText = currentTeamMembers.map(s => s.name).join(', ');
+                
+                container.innerHTML += `
+                    <div class="team-box">
+                        <div class="team-title">👥 ${teamIndex}. Taldea</div>
+                        <div style="font-weight: 600; color: #1e293b;">${namesText}</div>
+                    </div>
+                `;
+                teamIndex++;
+            }
+
+            openModal('randomTeamsModal');
+        }
+
+        // --- IKASLEAK ETA NOTAK ---
+        function renderStudents() {
+            const container = document.getElementById('students-list-container'); container.innerHTML = '';
+            const titleEl = document.getElementById('current-class-title');
+            if(!state.currentClass) { titleEl.innerText = "Ez dago gelarik hautatuta"; return; }
+            titleEl.innerText = `Gela: ${state.currentClass}`;
+            
+            (state.classes[state.currentClass] || []).forEach((student, index) => {
+                const isOpen = openCardsState[index] === true;
+                const card = document.createElement('div'); 
+                card.className = `student-card ${isOpen ? 'open' : ''}`; 
+                card.id = `student-card-${index}`;
+                
+                let gridHtml = '';
+                IKASGAIAK_LIST.forEach(sub => {
+                    const sData = (student.grades && student.grades[sub]) ? student.grades[sub] : {e1:'', e2:'', e3:'', obs:''};
+                    gridHtml += `
+                        <div class="subject-box">
+                            <div class="subject-title"><span>${sub}</span> <button class="sub-obs-toggle" onclick="toggleSubObs(event, ${index}, '${sub}')">Oharra</button></div>
+                            <div class="eval-row"><div class="eval-label">1.Eb</div><select class="select-grade grade-${sData.e1}" onchange="updateGrade(${index}, '${sub}', 'e1', this.value)"><option value="">-</option><option value="HAS" ${sData.e1==='HAS'?'selected':''}>HAS</option><option value="EGO" ${sData.e1==='EGO'?'selected':''}>EGO</option><option value="AUR" ${sData.e1==='AUR'?'selected':''}>AUR</option><option value="BIK" ${sData.e1==='BIK'?'selected':''}>BIK</option></select></div>
+                            <div class="eval-row"><div class="eval-label">2.Eb</div><select class="select-grade grade-${sData.e2}" onchange="updateGrade(${index}, '${sub}', 'e2', this.value)"><option value="">-</option><option value="HAS" ${sData.e2==='HAS'?'selected':''}>HAS</option><option value="EGO" ${sData.e2==='EGO'?'selected':''}>EGO</option><option value="AUR" ${sData.e2==='AUR'?'selected':''}>AUR</option><option value="BIK" ${sData.e2==='BIK'?'selected':''}>BIK</option></select></div>
+                            <div class="eval-row"><div class="eval-label">3.Eb</div><select class="select-grade grade-${sData.e3}" onchange="updateGrade(${index}, '${sub}', 'e3', this.value)"><option value="">-</option><option value="HAS" ${sData.e3==='HAS'?'selected':''}>HAS</option><option value="EGO" ${sData.e3==='EGO'?'selected':''}>EGO</option><option value="AUR" ${sData.e3==='AUR'?'selected':''}>AUR</option><option value="BIK" ${sData.e3==='BIK'?'selected':''}>BIK</option></select></div>
+                            <div class="sub-obs-area" id="obs-${index}-${sub.replace(/[^a-zA-Z0-9]/g, '')}"><textarea class="textarea-obs" onchange="updateGradeObs(${index}, '${sub}', this.value)">${sData.obs || ''}</textarea></div>
+                        </div>
+                    `;
+                });
+
+                const att = student.attendance || 'present'; const pts = student.points || 0;
+                card.innerHTML = `
+                    <div class="student-card-header" onclick="toggleCard(${index})">
+                        <span class="student-name"><span class="toggle-arrow">▼</span> ${student.name}</span>
+                        <div style="display:flex; gap:0.5rem;" onclick="event.stopPropagation();">
+                            <span class="points-badge ${pts>0?'positive':(pts<0?'negative':'')}">${pts} pzt</span>
+                            <button class="btn btn-danger" style="padding:0.2rem 0.5rem; font-size:0.75rem;" onclick="deleteStudent(${index})">×</button>
+                        </div>
+                    </div>
+                    <div class="student-card-body">
+                        <div class="attendance-behavior-box">
+                            <div><div class="ab-title">Asistentzia</div><div class="attendance-actions"><button class="btn-att ${att==='present'?'active-present':''}" onclick="updateAttendance(${index}, 'present')">Bertan</button><button class="btn-att ${att==='late'?'active-late':''}" onclick="updateAttendance(${index}, 'late')">Berandu</button><button class="btn-att ${att==='absent'?'active-absent':''}" onclick="updateAttendance(${index}, 'absent')">Huts</button></div></div>
+                            <div><div class="ab-title">Gamifikazioa</div><div class="behavior-points-zone"><button class="btn btn-secondary" onclick="updatePoints(${index}, -1)">-1</button><span class="points-badge">${pts}</span><button class="btn btn-primary" onclick="updatePoints(${index}, 1)">+1</button></div></div>
+                        </div>
+                        <div class="subjects-grid">${gridHtml}</div>
+                    </div>
+                    <div class="student-card-footer"><span class="status-msg" id="status-${index}">Gordeta!</span><button class="btn btn-primary" style="padding:0.3rem;" onclick="printStudentReport(${index})">🖨️ Txostena</button></div>
+                `;
+                container.appendChild(card);
+            });
+        }
+        
+        function toggleCard(idx) { 
+            const cardEl = document.getElementById(`student-card-${idx}`);
+            cardEl.classList.toggle('open');
+            openCardsState[idx] = cardEl.classList.contains('open');
+        }
+        
+        function toggleSubObs(e, idx, sub) { e.stopPropagation(); document.getElementById(`obs-${idx}-${sub.replace(/[^a-zA-Z0-9]/g, '')}`).classList.toggle('active'); }
+        function updateAttendance(idx, val) { state.classes[state.currentClass][idx].attendance = val; saveToLocalStorage(); renderStudents(); }
+        function updatePoints(idx, val) { state.classes[state.currentClass][idx].points = (state.classes[state.currentClass][idx].points || 0) + val; saveToLocalStorage(); renderStudents(); }
+        function updateGrade(idx, subject, evalKey, value) { if(!state.classes[state.currentClass][idx].grades) state.classes[state.currentClass][idx].grades = {}; if(!state.classes[state.currentClass][idx].grades[subject]) state.classes[state.currentClass][idx].grades[subject] = {e1:'',e2:'',e3:'',obs:''}; state.classes[state.currentClass][idx].grades[subject][evalKey] = value; saveToLocalStorage(); flashStatus(idx); renderStudents(); }
+        function updateGradeObs(idx, subject, text) { state.classes[state.currentClass][idx].grades[subject].obs = text; saveToLocalStorage(); flashStatus(idx); }
+        function flashStatus(idx) { const el = document.getElementById(`status-${idx}`); if(el) { el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 1000); } }
+        function openStudentModal() { if(!state.currentClass) return; openModal('studentModal'); }
+        function saveStudent() { const name = document.getElementById('modal-student-name').value.trim(); if(!name) return; state.classes[state.currentClass].push({ name, attendance:'present', points: 0, grades: {} }); closeModal('studentModal'); saveToLocalStorage(); renderStudents(); }
+        function deleteStudent(idx) { if(confirm("Ezabatu?")) { state.classes[state.currentClass].splice(idx, 1); delete openCardsState[idx]; saveToLocalStorage(); renderStudents(); } }
+
+        // --- ERRUBRIKAK & BALIABIDEAK ---
+        function renderRubrics() {
+            const container = document.getElementById('rubrics-container'); container.innerHTML = '';
+            state.rubrics.forEach((r, idx) => {
+                const div = document.createElement('div'); div.className = 'rubric-card'; div.id = `rubric-card-${idx}`;
+                div.innerHTML = `
+                    <div class="rubric-header" onclick="document.getElementById('rubric-card-${idx}').classList.toggle('open')"><div class="rubric-title-area">📐 <span>${r.subject}</span> - <small>${r.competence}</small></div><button class="btn btn-danger" style="padding:0.2rem;" onclick="deleteRubric(event, ${idx})">×</button></div>
+                    <div class="rubric-body"><div class="competence-grid"><div style="background:#fee2e2;"><strong>HAS:</strong> ${r.has}</div><div style="background:#ffedd5;"><strong>EGO:</strong> ${r.ego}</div><div style="background:#dcfce7;"><strong>AUR:</strong> ${r.aur}</div><div style="background:#dbeafe;"><strong>BIK:</strong> ${r.bik}</div></div></div>
+                `;
+                container.appendChild(div);
+            });
+        }
+        function openRubricModal() { openModal('rubricModal'); }
+        function saveRubric() {
+            state.rubrics.push({ subject: document.getElementById('modal-rubric-subject').value, competence: document.getElementById('modal-rubric-competence').value, has: document.getElementById('r-has').value, ego: document.getElementById('r-ego').value, aur: document.getElementById('r-aur').value, bik: document.getElementById('r-bik').value });
+            closeModal('rubricModal'); saveToLocalStorage(); renderRubrics();
+        }
+        function deleteRubric(e, idx) { e.stopPropagation(); state.rubrics.splice(idx, 1); saveToLocalStorage(); renderRubrics(); }
+        function renderResources() { const container = document.getElementById('resources-list'); container.innerHTML = ''; state.resources.forEach((res, idx) => { container.innerHTML += `<div class="resource-chip"><a href="${res.url}" target="_blank">${res.title}</a><button onclick="deleteResource(${idx})">×</button></div>`; }); }
+        function addResource() { state.resources.push({ title: document.getElementById('res-title').value, url: document.getElementById('res-url').value }); saveToLocalStorage(); renderResources(); }
+        function deleteResource(idx) { state.resources.splice(idx, 1); saveToLocalStorage(); renderResources(); }
+
+        // --- ORDUTEGI ---
+        function renderTimetable() {
+            const wrapper = document.getElementById('timetable-grid-wrapper');
+            if(!wrapper) return;
+            wrapper.innerHTML = `<div class="timetable-header-cell">Ordua</div><div class="timetable-header-cell">Astelehena</div><div class="timetable-header-cell">Asteartea</div><div class="timetable-header-cell">Asteazkena</div><div class="timetable-header-cell">Osteguna</div><div class="timetable-header-cell">Ostirala</div>`;
+            
+            let optionsHtml = '<option value="">Hautatu...</option><option value="PER">* PERTSONALIZATUA *</option>';
+            IKASGAIAK_LIST.forEach(s => optionsHtml += `<option value="${s}">${s}</option>`);
+            Object.keys(state.classes).forEach(c => optionsHtml += `<option value="${c}">${c}</option>`);
+
+            state.timetable.forEach((row, rIdx) => {
+                wrapper.innerHTML += `<div class="timetable-time-cell"><input type="text" class="timetable-time-input" value="${row.time}" onchange="state.timetable[${rIdx}].time=this.value; saveToLocalStorage();"><button class="btn-row-delete" onclick="state.timetable.splice(${rIdx},1); saveToLocalStorage(); renderTimetable();">×</button></div>`;
+                ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'].forEach(day => {
+                    const selVal = row[day] || ''; const customVal = row[day+'_custom'] || '';
+                    wrapper.innerHTML += `
+                        <div class="timetable-slot" id="slot-${rIdx}-${day}">
+                            <select onchange="state.timetable[${rIdx}].${day}=this.value; saveToLocalStorage(); renderTimetable();">${optionsHtml}</select>
+                            <input type="text" class="timetable-custom-input" style="display:${selVal==='PER'?'block':'none'};" value="${customVal}" onchange="state.timetable[${rIdx}].${day}_custom=this.value; saveToLocalStorage();">
+                            <div class="btn-plan-slot" onclick="switchPage('calendar-page');">Planifikatu 📝</div>
+                        </div>
+                    `;
+                });
+            });
+            state.timetable.forEach((row, rIdx) => { ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'].forEach(day => { const s = document.querySelector(`#slot-${rIdx}-${day} select`); if(s) s.value = row[day] || ''; }); });
+        }
+        function addTimetableRow() { state.timetable.push({ time: '12:00', monday:'', tuesday:'', wednesday:'', thursday:'', friday:'' }); saveToLocalStorage(); renderTimetable(); }
+
+        // --- EGUTEGI NAGUSIA ---
+        const MONTH_NAMES = ["Urtarrila", "Otsaila", "Martxoa", "Apirila", "Maiatza", "Ekaina", "Uztaila", "Abuztua", "Iraila", "Urria", "Azaroa", "Abendua"];
+        
+        function handleCalendarSelectChange() {
+            state.currentMonth = parseInt(document.getElementById('cal-select-month').value);
+            state.currentYear = parseInt(document.getElementById('cal-select-year').value);
+            saveToLocalStorage(); renderCalendar();
+        }
+
+        function renderCalendar() {
+            const container = document.getElementById('calendar-days-container'); if(!container) return;
+            container.innerHTML = '';
+            const firstDay = new Date(state.currentYear, state.currentMonth, 1);
+            let startDayOfWeek = firstDay.getDay(); if(startDayOfWeek === 0) startDayOfWeek = 7;
+            const totalDays = new Date(state.currentYear, state.currentMonth + 1, 0).getDate();
+            
+            document.getElementById('calendar-month-year-title').innerText = `📆 Egutegia: ${MONTH_NAMES[state.currentMonth]} / ${state.currentYear}`;
+            
+            for(let i = 1; i < startDayOfWeek; i++) { container.innerHTML += `<div class="calendar-day empty"></div>`; }
+            
+            for(let day = 1; day <= totalDays; day++) {
+                const dStr = `${state.currentYear}-${String(state.currentMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+                let evsHtml = '';
+                if(state.events[dStr]) {
+                    state.events[dStr].forEach(e => { 
+                        let eLabel = e.type === 'azterketa' ? 'AZTERKETA' : (e.type === 'lanak' ? 'LANAK' : (e.type === 'oharra' ? 'OHARRA' : 'BILERA'));
+                        evsHtml += `<div class="event-badge badge-${e.type}">• ${eLabel}: ${e.desc}</div>`; 
+                    });
+                }
+                container.innerHTML += `<div class="calendar-day" onclick="openDayEventsModal('${dStr}')"><strong>${day}</strong><div class="day-events">${evsHtml}</div></div>`;
+            }
+        }
+
+        function renderWidgetCalendar() {
+            const wGrid = document.getElementById('widget-calendar'); if(!wGrid) return;
+            wGrid.innerHTML = '';
+            const gaur = new Date();
+            document.getElementById('widget-date-str').innerText = `${gaur.getDate()} ${MONTH_NAMES[gaur.getMonth()]} ${gaur.getFullYear()}`;
+            
+            const fDay = new Date(gaur.getFullYear(), gaur.getMonth(), 1);
+            let sDay = fDay.getDay(); if(sDay === 0) sDay = 7;
+            const tDays = new Date(gaur.getFullYear(), gaur.getMonth() + 1, 0).getDate();
+            
+            for(let i=1; i<sDay; i++) { wGrid.innerHTML += `<div class="widget-day empty"></div>`; }
+            for(let d=1; d<=tDays; d++) {
+                const dStr = `${gaur.getFullYear()}-${String(gaur.getMonth()+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+                const hasEv = state.events[dStr] && state.events[dStr].length > 0;
+                let activeStyle = gaur.getDate() === d ? 'border-color:#4f46e5; background:#e0e7ff;' : '';
+                wGrid.innerHTML += `<div class="widget-day ${hasEv?'has-events':''}" style="${activeStyle}" onclick="switchPage('calendar-page'); openDayEventsModal('${dStr}');">${d}</div>`;
+            }
+            
+            const gaurStr = `${gaur.getFullYear()}-${String(gaur.getMonth()+1).padStart(2,'0')}-${String(gaur.getDate()).padStart(2,'0')}`;
+            const listContainer = document.getElementById('widget-events-list'); listContainer.innerHTML = '';
+            if(state.events[gaurStr]) {
+                state.events[gaurStr].forEach(e => { listContainer.innerHTML += `<div class="event-badge badge-${e.type}"><strong>${e.type.toUpperCase()}:</strong> ${e.desc}</div>`; });
+            } else { listContainer.innerHTML = `<span style="font-size:0.8rem; font-style:italic;">Gaur ez dago planik.</span>`; }
+        }
+
+        function openDayEventsModal(dStr) {
+            document.getElementById('event-date-hidden').value = dStr;
+            document.getElementById('event-modal-title').innerText = `Planak: ${dStr}`;
+            const list = document.getElementById('events-day-list'); list.innerHTML = '';
+            if(state.events[dStr]) {
+                state.events[dStr].forEach((e, i) => {
+                    list.innerHTML += `<div style="display:flex; justify-content:space-between; background:white; padding:0.2rem 0.5rem; border-radius:4px;"><span><strong>[${e.type.toUpperCase()}]</strong> ${e.desc}</span><button onclick="deleteEvent('${dStr}', ${i})" style="color:red; border:none; background:none; cursor:pointer; font-weight:bold;">×</button></div>`;
+                });
+            } else { list.innerHTML = '<div>Ez dago ekitaldirik egun honetan.</div>'; }
+            openModal('eventModal');
+        }
+
+        function saveEvent() {
+            const d = document.getElementById('event-date-hidden').value; const t = document.getElementById('event-type').value; const desc = document.getElementById('event-desc').value.trim();
+            if(!desc) return; if(!state.events[d]) state.events[d] = [];
+            state.events[d].push({ type: t, desc }); saveToLocalStorage(); renderCalendar(); renderWidgetCalendar(); closeModal('eventModal');
+        }
+
+        function deleteEvent(d, i) { state.events[d].splice(i, 1); if(state.events[d].length === 0) delete state.events[d]; saveToLocalStorage(); renderCalendar(); renderWidgetCalendar(); closeModal('eventModal'); }
+
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        function printStudentReport(idx) {
+            const student = state.classes[state.currentClass][idx]; let r = '';
+            IKASGAIAK_LIST.forEach(sub => {
+                const s = student.grades[sub] || {e1:'',e2:'',e3:'',obs:''};
+                r += `<tr><td><strong>${sub}</strong></td><td><span class="print-badge">${s.e1||'-'}</span></td><td><span class="print-badge">${s.e2||'-'}</span></td><td><span class="print-badge">${s.e3||'-'}</span></td><td>${s.obs||''}</td></tr>`;
+            });
+            document.getElementById('print-section').innerHTML = `<h1>EBALUAZIO TXOSTENA</h1><p><strong>Ikaslea:</strong> ${student.name} | <strong>Gela:</strong> ${state.currentClass}</p><table class="print-report-table"><thead><tr><th>Ikasgaia</th><th>1.Eb</th><th>2.Eb</th><th>3.Eb</th><th>Oharrak</th></tr></thead><tbody>${r}</tbody></table>`;
+            window.print();
+        }
+    </script>
+</body>
+</html>
